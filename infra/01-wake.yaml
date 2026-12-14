@@ -146,14 +146,20 @@ Resources:
             const instances = (described.Reservations || [])
               .flatMap(reservation => reservation.Instances || []);
 
-            if (instances.length !== 1) {
+            if (instances.length > 1) {
               throw new Error(`Expected one Minecraft instance, found ${instances.length}`);
             }
-            return instances[0];
+            // None is normal while hibernating: the server stack is deleted and
+            // the worlds are kept in S3
+            return instances[0] || null;
           }
 
           async function start() {
             const found = await instance();
+            if (!found) {
+              console.log("No action: no server exists (hibernating)");
+              return "offline";
+            }
             const { InstanceId, State } = found;
 
             if (State.Name !== "stopped") {
@@ -231,6 +237,7 @@ Resources:
 
             if (method === "GET" && path === "/api/status") {
               const found = await instance();
+              if (!found) return response(200, { status: "offline" });
               const state = found.State.Name;
               if (state === "stopped") return response(200, { status: "asleep" });
               if (state !== "running") return response(200, { status: "starting" });
@@ -243,6 +250,7 @@ Resources:
             if (method === "POST" && path === "/api/start") {
               if (!validPost(event)) return response(403, { error: "Request denied" });
               const state = await start();
+              if (state === "offline") return response(409, { status: "offline" });
               return response(202, { status: state === "running" ? "online" : "starting" });
             }
 
