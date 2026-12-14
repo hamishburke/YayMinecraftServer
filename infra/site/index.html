@@ -22,7 +22,7 @@
     section{padding-top:24px;border-top:1px solid var(--border)}section+section{margin-top:24px}
     h2{margin:0 0 8px;font-size:1rem}section p{margin:0}strong{color:var(--text)}
     .status-row{display:flex;align-items:center;justify-content:space-between;gap:16px}.status-name{display:flex;align-items:center;gap:9px;font-weight:700}
-    .dot{width:10px;height:10px;background:#d5a94e;box-shadow:0 0 0 3px #4d4026}.dot.online{background:var(--green);box-shadow:0 0 0 3px #304b28}.dot.asleep{background:#879080;box-shadow:0 0 0 3px #343a31}
+    .dot{width:10px;height:10px;background:#d5a94e;box-shadow:0 0 0 3px #4d4026}.dot.online{background:var(--green);box-shadow:0 0 0 3px #304b28}.dot.asleep,.dot.offline{background:#879080;box-shadow:0 0 0 3px #343a31}
     .status-detail{margin-top:8px}#wake-server{margin-top:14px}.feedback{min-height:1.5em;margin:8px 0 0;color:var(--green);font-size:.8rem}.hidden{display:none}
     @media(max-width:480px){.address,.request{flex-direction:column}button{width:100%}main{box-shadow:7px 7px 0 #10130f}}
   </style>
@@ -86,6 +86,9 @@
         statusName.textContent='Asleep';
         statusDetail.textContent='The server is switched off to save money. Turn it on here, or try connecting in Minecraft and reconnect after 1–2 minutes.';
         wakeButton.classList.remove('hidden');
+      }else if(data.status==='offline'){
+        statusName.textContent='Offline';
+        statusDetail.textContent='The server is packed away for now, so you can\'t join. The world is backed up.';
       }else if(data.status==='online'){
         statusName.textContent='Online';
         const names=(data.players||[]).join(', ');
@@ -111,6 +114,7 @@
       wakeButton.disabled=true;wakeButton.textContent='Starting…';
       try{
         const response=await fetch('/api/start',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
+        if(response.status===409){showStatus({status:'offline'});return}
         if(!response.ok)throw new Error();
         showStatus({status:'starting'});
       }catch(_){
