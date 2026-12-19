@@ -14,13 +14,5 @@
   {
     "ParameterKey": "ServerRegion",
     "ParameterValue": "ap-southeast-6"
-  },
-  {
-    "ParameterKey": "AlertEmail",
-    "ParameterValue": "you@example.com"
-  },
-  {
-    "ParameterKey": "MonthlyBudgetUsd",
-    "ParameterValue": "7"
   }
 ]

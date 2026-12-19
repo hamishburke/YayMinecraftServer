@@ -122,7 +122,7 @@ cutover-site: ## Replace the old EC2 apex A record with the CloudFront website
 	fi
 	@$(MAKE) --no-print-directory deploy-site PUBLISH_APEX=true
 
-deploy-wake: ## Deploy wake-on-Minecraft-query and budget alerts
+deploy-wake: ## Deploy wake-on-Minecraft-query
 	aws cloudformation deploy \
 		--region $(WAKE_REGION) \
 		--stack-name $(WAKE_STACK) \
