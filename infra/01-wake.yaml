@@ -1,6 +1,7 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
-  Wake-on-join for the Minecraft server, plus budget alerting.
+  Wake-on-join for the Minecraft server. Budget alerting is account-wide and
+  lives in the hosting-infra Platform stack, not here.
   MUST be deployed to us-east-1, alongside the query log group it subscribes to.
   Deploy this stack after the server and static site stacks.
   The hosted zone and its query logging are owned by 00-zone.yaml.
@@ -20,16 +21,6 @@ Parameters:
     Type: String
     Default: ap-southeast-6
     Description: Region the Minecraft instance runs in
-  AlertEmail:
-    Type: String
-    Description: Email address for budget alerts
-  MonthlyBudgetUsd:
-    Type: Number
-    Default: 7
-    Description: >
-      Budget ceiling in USD ex GST. NZD 10 incl GST is roughly USD 5.80 ex GST
-      at NZD/USD 0.578 — 7 leaves headroom before alerting. Alerts only, no
-      automatic shutdown (US-14 relaxed to soft limits).
   ControlTableName:
     Type: String
     Default: minecraft-control
@@ -397,35 +388,6 @@ Resources:
       Action: lambda:InvokeFunction
       Principal: apigateway.amazonaws.com
       SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${PublicApi}/*"
-
-  # Budgets is a us-east-1 global service, which is why it lives in this stack.
-  CostBudget:
-    Type: AWS::Budgets::Budget
-    Properties:
-      Budget:
-        BudgetName: !Sub "${AWS::StackName}-monthly"
-        BudgetType: COST
-        TimeUnit: MONTHLY
-        BudgetLimit:
-          Amount: !Ref MonthlyBudgetUsd
-          Unit: USD
-      NotificationsWithSubscribers:
-        - Notification:
-            NotificationType: ACTUAL
-            ComparisonOperator: GREATER_THAN
-            Threshold: 80
-            ThresholdType: PERCENTAGE
-          Subscribers:
-            - SubscriptionType: EMAIL
-              Address: !Ref AlertEmail
-        - Notification:
-            NotificationType: FORECASTED
-            ComparisonOperator: GREATER_THAN
-            Threshold: 100
-            ThresholdType: PERCENTAGE
-          Subscribers:
-            - SubscriptionType: EMAIL
-              Address: !Ref AlertEmail
 
 Outputs:
   WakeFunctionName:

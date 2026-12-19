@@ -116,7 +116,7 @@ usernames.
 ```bash
 make deploy-server          # Auckland: VPC, EC2, backups, alerting
 make deploy-site PUBLISH_APEX=false  # stage S3, CloudFront, TLS and SRV
-make deploy-wake            # us-east-1: wake Lambda, subscriptions, budget
+make deploy-wake            # us-east-1: wake Lambda, subscriptions
 ```
 
 `deploy-site` initially leaves the old apex A record untouched. Once
@@ -297,8 +297,10 @@ Logs delivery, which isn't tunable.
 
 ## Known gaps
 
-- **No hard spend cap.** Budget alerts only, at 80% actual and 100% forecast.
-  Accepted as a soft limit — AWS has no true hard cap without a kill-switch Lambda.
+- **No hard spend cap.** Budget alerts only, from the account-wide budget in the
+  hosting-infra Platform stack (80% actual, 100% forecast). This repo has no
+  budget of its own. Accepted as a soft limit — AWS has no true hard cap without
+  a kill-switch Lambda.
 - **DNS caching can delay a wake.** If a player's resolver still has the record
   cached, no query reaches Route 53 and nothing fires. The 60s TTL keeps this
   window small, but a first join can occasionally need a second attempt.

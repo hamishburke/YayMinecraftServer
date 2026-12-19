@@ -161,5 +161,6 @@ before anyone joins. Budget an hour.
 2. Most likely cause is the instance not stopping — check the watchdog as above.
 3. `make stop` immediately, then investigate.
 
-There is no automatic kill switch by design (soft limits accepted). Budget alerts
-fire at 80% actual and 100% forecast.
+There is no automatic kill switch by design (soft limits accepted). Alerts come
+from the account-wide budget in the hosting-infra Platform stack, at 80% actual
+and 100% forecast, and cover the whole AWS account, not just this server.
